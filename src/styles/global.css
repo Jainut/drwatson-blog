@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+.watson-hero {
+  background-color: #200910;
+  background-image:
+    linear-gradient(to bottom, rgb(32 9 16 / 25%), rgb(32 9 16 / 65%)),
+    url("/images/bordo.png");
+  background-size: 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

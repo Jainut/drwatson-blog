@@ -1,0 +1,38 @@
+---
+import "../../styles/global.css";
+---
+
+<header class="grid grid-cols-2 items-center justify-center gap-4 bg-stone-100 px-6 py-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+	<p class="font-serif text-xl md:text-2xl">Dr. Watson's Blog</p>
+
+	<nav aria-label="Main navigation" class="order-last col-span-2 flex justify-center gap-6 md:order-none md:col-span-1">
+		<a href="/" class="hover:underline">
+			Home
+		</a>
+		<a href="/cases" class="hover:underline">
+			Cases
+		</a>
+		<a href="/posts" class="hover:underline">
+			Posts
+		</a>
+	</nav>
+
+	<details class="relative justify-self-end">
+		<summary class="cursor-pointer rounded bg-stone-900 px-4 py-2 text-white">
+			Options
+		</summary>
+		<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow">
+
+		</div>
+	</details>
+</header>
+
+<section id="posts" class="mx-auto max-w-prose px-6 py-12">
+    <h2 class="text-2xl">Recent Cases</h2>
+    <a
+        href="/cases/study-scarlet"
+        class="block text-lg font-medium text-stone-900 hover:underline"
+    >
+        A Study in Scarlet
+    </a>
+</section>
