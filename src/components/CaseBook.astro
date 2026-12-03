@@ -1,0 +1,205 @@
+---
+const { title, href, color = "#c9a514", date = "" } = Astro.props;
+---
+
+<a
+    href={href}
+    data-case-book
+    data-color={color}
+    data-date={date}
+    class="block rounded text-center hover:underline"
+>
+    <canvas class="mx-auto h-auto w-full max-w-64" aria-hidden="true"></canvas>
+    <span class="font-serif text-lg">{title}</span>
+</a>
+
+<script>
+    import * as THREE from "three";
+
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+        "[data-case-book]",
+    )) {
+        const canvas = link.querySelector("canvas");
+        if (!canvas || !canvas.getContext("webgl2")) continue;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(
+            -1.6,
+            1.6,
+            1.2,
+            -1.2,
+            0.1,
+            20,
+        );
+        camera.position.set(1.6, 1.2, 5);
+        camera.lookAt(0, 0, 0);
+        camera.zoom = 1.25;
+        camera.updateProjectionMatrix();
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+        });
+        renderer.setSize(320, 240, false);
+
+        const width = 1.3;
+        const height = 1.3;
+        const pageDepth = 0.22;
+
+        const pages = new THREE.Mesh(
+            new THREE.BoxGeometry(width, height, pageDepth),
+            new THREE.MeshStandardMaterial({ color: "#fff0cf" }),
+        );
+        scene.add(pages);
+
+        const edgeShape = new THREE.BoxGeometry(0.005, height - 0.03, 0.0025);
+        const edgeMaterial = new THREE.MeshStandardMaterial({
+            color: "#b9a17d",
+        });
+
+        for (let i = 1; i <= 10; i++) {
+            const line = new THREE.Mesh(edgeShape, edgeMaterial);
+            const z = -pageDepth / 2 + (i / 11) * pageDepth;
+
+            line.position.set(width / 2, 0, z);
+            pages.add(line);
+        }
+
+        const pageArt = document.createElement("canvas");
+        pageArt.width = 480;
+        pageArt.height = 640;
+
+        const paper = pageArt.getContext("2d");
+
+        if (paper) {
+            paper.fillStyle = "#f5e7c7";
+            paper.fillRect(0, 0, 480, 640);
+
+            paper.fillStyle = "#533525";
+            paper.font = "bold 36px Georgia";
+            paper.fillText("Field Notes", 54, 100);
+
+            paper.fillStyle = "#cabc9e";
+            for (let y = 160; y < 580; y += 46) {
+                paper.fillRect(54, y, 372, 2);
+            }
+
+            paper.strokeStyle = "rgba(83, 53, 37, 0.65)";
+            paper.lineWidth = 3;
+            paper.lineCap = "round";
+
+            for (let row = 0; row < 5; row++) {
+                const baseline = 147 + row * 46;
+                paper.beginPath();
+
+                for (let x = 58; x < 370 - row * 14; x += 7) {
+                    const y = baseline + Math.sin(x * 0.42 + row) * 5;
+
+                    if ((x - 58) % 56 === 0) {
+                        paper.moveTo(x, y);
+                    } else {
+                        paper.lineTo(x, y);
+                    }
+                }
+
+                paper.stroke();
+            }
+
+            const pageTexture = new THREE.CanvasTexture(pageArt);
+            pageTexture.colorSpace = THREE.SRGBColorSpace;
+
+            const firstPage = new THREE.Mesh(
+                new THREE.PlaneGeometry(width, height),
+                new THREE.MeshBasicMaterial({ map: pageTexture }),
+            );
+
+            firstPage.position.z = pageDepth / 2 + 0.002;
+            pages.add(firstPage);
+        }
+
+        const cover = new THREE.Mesh(
+            new THREE.BoxGeometry(width, height, 0.045),
+            new THREE.MeshStandardMaterial({ color: link.dataset.color }),
+        );
+
+        const trimShape = new THREE.BoxGeometry(width - 0.16, 0.018, 0.018);
+        const trimMaterial = new THREE.MeshStandardMaterial({
+            color: "#b6934e",
+            roughness: 0.5,
+        });
+
+        for (const y of [height / 2 - 0.09, -height / 2 + 0.09]) {
+            const trim = new THREE.Mesh(trimShape, trimMaterial);
+            trim.position.set(0, y, 0.028);
+            cover.add(trim);
+        }
+
+        const artwork = document.createElement("canvas");
+        artwork.width = 480;
+        artwork.height = 640;
+
+        const ink = artwork.getContext("2d");
+        if (ink) {
+            ink.fillStyle = "#fff0cf";
+            ink.font = "bold 108px Georgia";
+            ink.textAlign = "center";
+            ink.textBaseline = "middle";
+            ink.fillText(link.textContent.trim(), 240, 290, 390);
+            ink.font = "58px Georgia";
+            ink.fillText(link.dataset.date ?? "", 240, 520, 390);
+
+            const texture = new THREE.CanvasTexture(artwork);
+            texture.colorSpace = THREE.SRGBColorSpace;
+
+            const lettering = new THREE.Mesh(
+                new THREE.PlaneGeometry(width, height),
+                new THREE.MeshBasicMaterial({
+                    map: texture,
+                    transparent: true,
+                }),
+            );
+
+            lettering.position.z = 0.024;
+            cover.add(lettering);
+        }
+
+        const hinge = new THREE.Group();
+        hinge.position.set(-width / 2, 0, 0.14);
+        cover.position.x = width / 2;
+        hinge.add(cover);
+        scene.add(hinge);
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xb3997a, 2));
+        const light = new THREE.DirectionalLight(0xffffff, 2);
+        light.position.set(2, 3, 4);
+        scene.add(light);
+
+        renderer.render(scene, camera);
+
+        function updateCover() {
+            const open = link.matches(":hover, :focus-visible");
+            const targetAngle = open ? -Math.PI * 0.48 : 0;
+
+            renderer.setAnimationLoop(() => {
+                hinge.rotation.y = THREE.MathUtils.lerp(
+                    hinge.rotation.y,
+                    targetAngle,
+                    0.13,
+                );
+
+                if (Math.abs(hinge.rotation.y - targetAngle) < 0.005) {
+                    hinge.rotation.y = targetAngle;
+                    renderer.setAnimationLoop(null);
+                }
+
+                renderer.render(scene, camera);
+            });
+        }
+
+        link.addEventListener("pointerenter", updateCover);
+        link.addEventListener("pointerleave", updateCover);
+        link.addEventListener("focus", updateCover);
+        link.addEventListener("blur", updateCover);
+    }
+</script>

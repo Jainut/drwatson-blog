@@ -1,0 +1,13 @@
+@view-transition {
+  navigation: auto;
+}
+
+.case-opening-header {
+  view-transition-name: opened-case;
+}
+
+::view-transition-group(opened-case) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}

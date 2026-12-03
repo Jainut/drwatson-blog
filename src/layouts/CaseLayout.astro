@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/case-transition.css";
 
 const { title, date } = Astro.props.frontmatter;
 ---
@@ -11,14 +12,14 @@ const { title, date } = Astro.props.frontmatter;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title} | Dr. Watson's Blog</title>
     </head>
-    <body class="bg-black text-white">
+    <body class="bg-stone-200 text-black font-serif">
         <main class="mx-auto max-w-prose px-6 py-12">
             <a href="/cases" class="text-sm underline">
                 Back to cases
             </a>
 
-            <header class="mb-8 mt-6">
-                <h1 class="font-serif text-4xl">{title}</h1>
+            <header class="case-opening-header mb-8 mt-6 rounded-lg bg-[#34121d] p-6 mb-8 mt-6">
+                <h1 class="font-serif text-white text-4xl">{title}</h1>
                 {date && (
                     <time
                         datetime={date}
@@ -35,3 +36,24 @@ const { title, date } = Astro.props.frontmatter;
         </main>
     </body>
 </html>
+
+<script>
+    window.addEventListener("pageswap", (event) => {
+        const { activation, viewTransition } = event;
+        const destination = activation?.entry?.url;
+        const path = destination
+            ? new URL(destination).pathname.replace(/\/+$/, "")
+            : "";
+        const reduceMotion = matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        if (
+            path !== "/cases" ||
+            activation?.navigationType !== "push" ||
+            reduceMotion
+        ) {
+            viewTransition?.skipTransition();
+        }
+    });
+</script>

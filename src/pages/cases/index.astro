@@ -1,38 +1,148 @@
 ---
 import "../../styles/global.css";
+import CaseBook from "../../components/CaseBook.astro";
+import "../../styles/case-transition.css";
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+
+const links = [
+	{ label: "Home", href: "/" },
+	{ label: "Cases", href: "/cases" },
+	{ label: "Posts", href: "/posts" },
+];
 ---
 
-<header class="grid grid-cols-2 items-center justify-center gap-4 bg-stone-100 px-6 py-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-	<p class="font-serif text-xl md:text-2xl">Dr. Watson's Blog</p>
+<script is:inline>
+	window.addEventListener("pagereveal", (event) => {
+		const transition = event.viewTransition;
+		const previousUrl = window.navigation?.activation?.from?.url;
+		if (!transition || !previousUrl) return;
 
-	<nav aria-label="Main navigation" class="order-last col-span-2 flex justify-center gap-6 md:order-none md:col-span-1">
-		<a href="/" class="hover:underline">
-			Home
-		</a>
-		<a href="/cases" class="hover:underline">
-			Cases
-		</a>
-		<a href="/posts" class="hover:underline">
-			Posts
-		</a>
-	</nav>
+		const normalizePath = (url) =>
+			new URL(url).pathname.replace(/\/+$/, "");
+		const previousPath = normalizePath(previousUrl);
 
-	<details class="relative justify-self-end">
-		<summary class="cursor-pointer rounded bg-stone-900 px-4 py-2 text-white">
-			Options
-		</summary>
-		<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow">
+		const books = document.querySelectorAll("a[data-case-book]");
+		const book = Array.from(books).find(
+			(link) => normalizePath(link.href) === previousPath,
+		);
+		const canvas = book?.querySelector("canvas");
+		if (!canvas) return;
 
-		</div>
-	</details>
-</header>
+		canvas.style.viewTransitionName = "opened-case";
 
-<section id="posts" class="mx-auto max-w-prose px-6 py-12">
-    <h2 class="text-2xl">Recent Cases</h2>
-    <a
-        href="/cases/study-scarlet"
-        class="block text-lg font-medium text-stone-900 hover:underline"
-    >
-        A Study in Scarlet
-    </a>
-</section>
+		const clearName = () =>
+			canvas.style.removeProperty("view-transition-name");
+		void transition.ready.then(clearName, clearName);
+	});
+</script>
+
+<body class="watson-hero min-h-dvh">
+	<header class="grid grid-cols-2 items-center justify-center gap-4 bg-stone-100 px-6 py-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+		<p class="font-serif text-xl md:text-2xl">Dr. Watson's Blog</p>
+
+		<nav
+			aria-label="Main navigation"
+			class="order-last col-span-2 flex justify-center gap-6 md:order-none md:col-span-1"
+		>
+			{links.map(({ label, href }) => {
+				const isCurrentPage = currentPath === href;
+				const isActive =
+					isCurrentPage ||
+					(href !== "/" && currentPath.startsWith(`${href}/`));
+
+				return (
+					<a
+						href={href}
+						aria-current={
+							isCurrentPage
+								? "page"
+								: isActive
+									? "location"
+									: undefined
+						}
+						class:list={[
+							"border-b-2 pb-1",
+							isActive
+								? "border-[#741c34] text-[#741c34]"
+								: "border-transparent",
+						]}
+					>
+						{label}
+					</a>
+				);
+			})}
+		</nav>
+
+		<details class="relative justify-self-end">
+			<summary class="cursor-pointer rounded bg-stone-900 px-4 py-2 text-white">
+				Options
+			</summary>
+			<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow"></div>
+		</details>
+	</header>
+
+	<main class="text-white">
+		<section class="mx-auto max-w-6xl px-6 py-24">
+			<h1 class="text-center text-4xl font-bold">Cases</h1>
+
+			<div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+				<CaseBook
+					title="A Study in Scarlet"
+					href="/cases/study-scarlet"
+					color="#741c28"
+					date="December 1887"
+				/>
+
+				<CaseBook
+					title="The Sign of the Four"
+					href="/cases/sign-four"
+					color="#008000"
+					date="February 1888"
+				/>
+			</div>
+		</section>
+	</main>
+</body>
+
+<script>
+	const normalizePath = (path: string) => path.replace(/\/+$/, "");
+
+	window.addEventListener("pageswap", (event) => {
+		const { viewTransition, activation } = event;
+		if (!viewTransition) return;
+
+		const destination = activation?.entry?.url;
+		const reduceMotion = matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+
+		if (
+			!destination ||
+			activation?.navigationType !== "push" ||
+			reduceMotion
+		) {
+			viewTransition.skipTransition();
+			return;
+		}
+
+		const targetPath = normalizePath(new URL(destination).pathname);
+		const books =
+			document.querySelectorAll<HTMLAnchorElement>("a[data-case-book]");
+		const book = Array.from(books).find(
+			(link) => normalizePath(new URL(link.href).pathname) === targetPath,
+		);
+		const canvas = book?.querySelector("canvas");
+
+		if (!canvas) {
+			viewTransition.skipTransition();
+			return;
+		}
+
+		canvas.style.viewTransitionName = "opened-case";
+
+		const clearName = () =>
+			canvas.style.removeProperty("view-transition-name");
+		void viewTransition.finished.then(clearName, clearName);
+	});
+</script>

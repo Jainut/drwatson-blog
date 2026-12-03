@@ -1,10 +1,10 @@
 ---
 layout: ../../layouts/CaseLayout.astro
-title: A Study in Scarlet
-date: "2026-12-02"
+title: A study in Scarlet
+date: "1887-12"
 ---
 
-## O Exú de Baker Street
+## The beggining
 
 Lorem ipsum lorem ipsum lorem ipsum Lorem ipsum lorem ipsum lorem ipsum Lorem ipsum lorem ipsum lorem ipsum
 Lorem ipsum lorem ipsum lorem ipsum Lorem ipsum lorem ipsum lorem ipsum Lorem ipsum lorem ipsum lorem ipsum
