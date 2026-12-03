@@ -1,7 +1,8 @@
 ---
 layout: ../../layouts/CaseLayout.astro
 title: The Sign of the Four
-date: "1888-02"
+date: "September 1887"
+headerColor: "#008000"
 ---
 
 ## The beggining

@@ -1,0 +1,25 @@
+---
+import "../styles/global.css";
+import SiteAudio from "../components/SiteAudio.astro";
+import { ClientRouter } from "astro:transitions";
+const { title = "Dr. Watson's Blog", bodyClass = "watson-hero min-h-dvh" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <ClientRouter fallback="swap" />
+        <slot name="head" />
+    </head>
+
+    <body class={bodyClass}>
+        <slot />
+
+        <div class="fixed bottom-4 left-4 z-20">
+            <SiteAudio />
+        </div>
+    </body>
+</html>

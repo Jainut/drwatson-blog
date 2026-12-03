@@ -2,6 +2,8 @@
 import "../../styles/global.css";
 import CaseBook from "../../components/CaseBook.astro";
 import "../../styles/case-transition.css";
+import SiteAudio from "../../components/SiteAudio.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 
@@ -37,7 +39,7 @@ const links = [
 	});
 </script>
 
-<body class="watson-hero min-h-dvh">
+<BaseLayout>
 	<header class="grid grid-cols-2 items-center justify-center gap-4 bg-stone-100 px-6 py-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 		<p class="font-serif text-xl md:text-2xl">Dr. Watson's Blog</p>
 
@@ -78,7 +80,8 @@ const links = [
 			<summary class="cursor-pointer rounded bg-stone-900 px-4 py-2 text-white">
 				Options
 			</summary>
-			<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow"></div>
+			<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow">
+			</div>
 		</details>
 	</header>
 
@@ -100,10 +103,17 @@ const links = [
 					color="#008000"
 					date="February 1888"
 				/>
+
+				<CaseBook
+					title="A Scandal in Bohemia"
+					href="/cases/bohemia-scandal"
+					color="#8b008b"
+					date="March 1888"
+				/>
 			</div>
 		</section>
 	</main>
-</body>
+</BaseLayout>
 
 <script>
 	const normalizePath = (path: string) => path.replace(/\/+$/, "");

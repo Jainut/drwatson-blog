@@ -16,6 +16,8 @@ const { title, href, color = "#c9a514", date = "" } = Astro.props;
 <script>
     import * as THREE from "three";
 
+    document.addEventListener("astro:page-load", () => {
+
     for (const link of document.querySelectorAll<HTMLAnchorElement>(
         "[data-case-book]",
     )) {
@@ -202,4 +204,5 @@ const { title, href, color = "#c9a514", date = "" } = Astro.props;
         link.addEventListener("focus", updateCover);
         link.addEventListener("blur", updateCover);
     }
+    });
 </script>

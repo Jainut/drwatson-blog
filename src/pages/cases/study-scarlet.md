@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/CaseLayout.astro
 title: A study in Scarlet
-date: "1887-12"
+date: "March 1881"
 ---
 
 ## The beggining

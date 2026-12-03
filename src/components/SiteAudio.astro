@@ -1,0 +1,164 @@
+<div transition:persist="watson-player">
+    <button
+        type="button"
+        data-sound-toggle
+        class="rounded bg-stone-900 px-3 py-2 text-sm text-white"
+    >
+        Enable sound
+    </button>
+
+    <audio data-ambience src="/audio/ambience.mp3" preload="none" loop></audio>
+</div>
+
+<script>
+    const button = document.querySelector<HTMLButtonElement>(
+        "[data-sound-toggle]",
+    );
+    const music = document.querySelector<HTMLAudioElement>("[data-ambience]");
+
+    if (button && music) {
+        const paper = new Audio("/audio/paper.mp3");
+        const openCase = new Audio("/audio/open-case.mp3");
+        const navigate = new Audio("/audio/navigate.mp3");
+        const click = new Audio("/audio/click.mp3");
+
+        music.volume = 0.9;
+        paper.volume = 0.43;
+        openCase.volume = 0.45;
+        navigate.volume = 0.35;
+        click.volume = 0.5;
+
+        function soundEnabled() {
+            return sessionStorage.getItem("watson:sound") === "on";
+        }
+
+        function playEffect(sound: HTMLAudioElement) {
+            if (!soundEnabled()) return;
+
+            sound.currentTime = 0;
+            void sound.play().catch(() => {});
+        }
+
+        function normalizePath(path: string) {
+            return path.replace(/\/+$/, "") || "/";
+        }
+
+        function syncButton() {
+            button.textContent = music.paused ? "Enable sound" : "Mute sound";
+        }
+
+        function resumeMusic() {
+            if (soundEnabled()) {
+                void music.play().catch(syncButton);
+            }
+        }
+
+        function restorePosition() {
+            const seconds = Number(
+                sessionStorage.getItem("watson:music-time") ?? "0",
+            );
+            if (Number.isFinite(seconds)) music.currentTime = seconds;
+        }
+
+        button.addEventListener("click", () => {
+            if (music.paused) {
+                sessionStorage.setItem("watson:sound", "on");
+                resumeMusic();
+            } else {
+                sessionStorage.setItem("watson:sound", "off");
+                music.pause();
+            }
+        });
+
+        music.addEventListener("playing", syncButton);
+        music.addEventListener("pause", syncButton);
+        music.addEventListener("loadedmetadata", restorePosition);
+
+        for (const book of document.querySelectorAll("a[data-case-book]")) {
+            document.addEventListener(
+                "pointerenter",
+                (event) => {
+                    const target = event.target;
+
+                    if (
+                        event.pointerType === "mouse" &&
+                        target instanceof HTMLAnchorElement &&
+                        target.matches("a[data-case-book]")
+                    ) {
+                        playEffect(paper);
+                    }
+                },
+                true,
+            );
+        }
+
+        document.addEventListener("click", (event) => {
+            if (
+                !soundEnabled() ||
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            )
+                return;
+
+            const link =
+                event.target instanceof Element
+                    ? event.target.closest("a[href]")
+                    : null;
+            if (
+                !(link instanceof HTMLAnchorElement) ||
+                link.hasAttribute("download") ||
+                (link.target && link.target !== "_self")
+            )
+                return;
+
+            const destination = new URL(link.href);
+            const path = normalizePath(destination.pathname);
+
+            if (
+                destination.origin !== location.origin ||
+                path === normalizePath(location.pathname)
+            )
+                return;
+
+            const effect = link.hasAttribute("data-case-book")
+                ? "case"
+                : "navigate";
+            sessionStorage.setItem(
+                "watson:arrival",
+                JSON.stringify({ path, effect }),
+            );
+        });
+
+        window.addEventListener("pagehide", () => {
+            sessionStorage.setItem(
+                "watson:music-time",
+                String(music.currentTime),
+            );
+            music.pause();
+        });
+
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) {
+                if (music.readyState > 0) restorePosition();
+                resumeMusic();
+            }
+        });
+
+        const pending = sessionStorage.getItem("watson:arrival");
+        sessionStorage.removeItem("watson:arrival");
+
+        if (pending) {
+            const { path, effect } = JSON.parse(pending);
+
+            if (path === normalizePath(location.pathname)) {
+                playEffect(effect === "case" ? openCase : navigate);
+            }
+        }
+
+        resumeMusic();
+    }
+</script>
