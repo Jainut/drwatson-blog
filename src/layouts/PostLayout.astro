@@ -1,0 +1,23 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+const { title, date } = Astro.props.frontmatter;
+---
+
+<BaseLayout
+  title={`${title} | Dr. Watson's Blog`}
+  bodyClass="min-h-dvh bg-stone-200 text-stone-900"
+>
+  <main class="mx-auto max-w-prose px-6 py-12">
+    <a href="/posts" class="text-sm underline">Back to posts</a>
+
+    <header class="mb-8 mt-6">
+      <h1 class="font-serif text-4xl">{title}</h1>
+      {date && <time datetime={date} class="mt-2 block text-sm text-stone-600">{date}</time>}
+    </header>
+
+    <article class="leading-relaxed [&_p]:my-4 [&_h2]:mt-8 [&_h2]:text-2xl [&_a]:underline">
+      <slot />
+    </article>
+  </main>
+</BaseLayout>

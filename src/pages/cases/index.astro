@@ -4,14 +4,32 @@ import CaseBook from "../../components/CaseBook.astro";
 import "../../styles/case-transition.css";
 import SiteAudio from "../../components/SiteAudio.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { CaseLayout } from "../../layouts/CaseLayout.astro";
+import type { MarkdownInstance } from "astro";
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const cases = Object.values(
+	import.meta.glob<MarkdownInstance<CasesFrontmatter>>("./*.md", {
+		eager: true,
+	}),
+).sort((a, b) =>
+	(a.frontmatter.sortDate ?? "9999-12").localeCompare(
+		b.frontmatter.sortDate ?? "9999-12",
+	),
+);
 
 const links = [
 	{ label: "Home", href: "/" },
 	{ label: "Cases", href: "/cases" },
 	{ label: "Posts", href: "/posts" },
 ];
+
+type CasesFrontmatter = {
+	title: string;
+	date: string;
+	sortDate?: string;
+	headerColor?: string;
+};
 ---
 
 <script is:inline>
@@ -80,8 +98,7 @@ const links = [
 			<summary class="cursor-pointer rounded bg-stone-900 px-4 py-2 text-white">
 				Options
 			</summary>
-			<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow">
-			</div>
+			<div class="absolute right-0 z-10 mt-2 w-40 rounded bg-white p-3 shadow"></div>
 		</details>
 	</header>
 
@@ -90,26 +107,17 @@ const links = [
 			<h1 class="text-center text-4xl font-bold">Cases</h1>
 
 			<div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-				<CaseBook
-					title="A Study in Scarlet"
-					href="/cases/study-scarlet"
-					color="#741c28"
-					date="December 1887"
-				/>
-
-				<CaseBook
-					title="The Sign of the Four"
-					href="/cases/sign-four"
-					color="#008000"
-					date="February 1888"
-				/>
-
-				<CaseBook
-					title="A Scandal in Bohemia"
-					href="/cases/bohemia-scandal"
-					color="#8b008b"
-					date="March 1888"
-				/>
+				{cases.map(
+					({ url, frontmatter }) =>
+						url && (
+							<CaseBook
+								href={url}
+								title={frontmatter.title}
+								date={frontmatter.date}
+								color={frontmatter.headerColor}
+							/>
+						),
+				)}
 			</div>
 		</section>
 	</main>

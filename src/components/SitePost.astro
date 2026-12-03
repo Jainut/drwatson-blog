@@ -1,0 +1,19 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  date: string;
+  description?: string;
+}
+
+const { href, title, date, description } = Astro.props;
+---
+
+<a
+  href={href}
+  class="block h-full rounded-lg border border-stone-700 bg-stone-950/80 p-5 hover:border-stone-400"
+>
+  <time datetime={date} class="text-sm text-stone-400">{date}</time>
+  <h2 class="mt-2 font-serif text-2xl">{title}</h2>
+  {description && <p class="mt-2 text-sm text-stone-300">{description}</p>}
+</a>
